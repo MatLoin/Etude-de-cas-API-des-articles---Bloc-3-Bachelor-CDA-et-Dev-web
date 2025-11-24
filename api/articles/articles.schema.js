@@ -1,15 +1,19 @@
-const { Schema, model } = require("mongoose");
+const mongoose = require('mongoose');
 
-const articleSchema = Schema({
-  title: String,
-  content: String,
-  user: {
-    type: Schema.Types.ObjectId,
-    ref: "User",
+const ArticleSchema = new mongoose.Schema({
+  title: { type: String, required: true, trim: true },
+  content: { type: String, required: true },
+  status: {
+    type: String,
+    enum: ['draft', 'published'],
+    default: 'draft'
   },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
+}, {
+  timestamps: true
 });
 
-let Article;
+module.exports = mongoose.model('Article', ArticleSchema);
 
 module.exports = Article = model("Article", articleSchema);
 
