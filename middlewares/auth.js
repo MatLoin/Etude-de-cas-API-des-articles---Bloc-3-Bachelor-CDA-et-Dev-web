@@ -1,15 +1,21 @@
 const UnauthorizedError = require("../errors/unauthorized");
 const jwt = require("jsonwebtoken");
-const config = require("../config");
+const User = require('../api/users/users.schema');
 
-module.exports = (req, res, next) => {
+module.exports = async (req, res, next) => {
   try {
-    const token = req.headers["x-access-token"];
-    if (!token) {
-      throw "not token";
-    }
-    const decoded = jwt.verify(token, config.secretJwtToken);
-    req.user = decoded;
+    const authHeader = req.headers.authorization;
+    if (!authHeader) {
+      next(new UnauthorizedError(message));
+      }
+    const token = authHeader.split(' ')[1];
+    const payload = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+
+    const user = await User.findById(payload.id).select('-password');
+    if (!user) {
+      next(new UnauthorizedError(message));
+      }
+    req.user = user;
     next();
   } catch (message) {
     next(new UnauthorizedError(message));

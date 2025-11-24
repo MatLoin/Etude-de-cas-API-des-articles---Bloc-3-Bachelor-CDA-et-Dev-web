@@ -1,4 +1,3 @@
-// api/articles/articles.service.js
 const Article = require('./articles.schema');
 
 const createArticle = async (payload) => {
@@ -15,7 +14,6 @@ const deleteArticle = async (articleId) => {
 };
 
 const getArticlesByUser = async (userId) => {
-  // populate user except password
   return Article.find({ user: userId }).populate('user', '-password');
 };
 
